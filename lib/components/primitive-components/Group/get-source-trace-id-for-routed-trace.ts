@@ -8,11 +8,15 @@ import type {
   SourceTrace,
 } from "circuit-json"
 import { ConnectivityMap } from "circuit-json-to-connectivity-map"
-import type { SimplifiedPcbTrace } from "lib/utils/autorouting/SimpleRouteJson"
+import type {
+  SimplifiedPcbTrace,
+  SrjConnectionName,
+} from "lib/utils/autorouting/SimpleRouteJson"
 import { applyToPoint, rotateDEG } from "transformation-matrix"
 
 type RoutedTrace = (PcbTrace | SimplifiedPcbTrace) & {
   source_trace_id?: string
+  connection_name?: SrjConnectionName
 }
 type SourcePortId = SourcePort["source_port_id"]
 
@@ -274,12 +278,13 @@ export function getSourceTraceIdForRoutedTrace({
   trace: RoutedTrace
   subcircuit_id?: string | null
 }) {
-  if (trace.source_trace_id && db.source_trace.get(trace.source_trace_id)) {
-    return trace.source_trace_id
+  const sourceConnectionId = trace.source_trace_id ?? trace.connection_name
+  if (sourceConnectionId && db.source_trace.get(sourceConnectionId)) {
+    return sourceConnectionId
   }
 
-  const routedSourceNet = trace.source_trace_id
-    ? db.source_net.get(trace.source_trace_id)
+  const routedSourceNet = sourceConnectionId
+    ? db.source_net.get(sourceConnectionId)
     : undefined
   const sourceTraces = db.source_trace.list()
   const connMap = buildSourceConnectivityMap(sourceTraces)
