@@ -2031,13 +2031,18 @@ export class Group<Props extends z.ZodType<any, any, any> = typeof groupProps>
           ...(transformedSimpleRouteJson ?? simpleRouteJson),
           traces: eventOutputPcbTraces,
         }
-        // The next phase receives its own bus constraints. Retain the copper
-        // that met this phase's member and reference length constraints.
-        for (const trace of getLengthConstrainedBusTraces({
-          buses: simpleRouteJson.buses,
-          traces: eventOutputPcbTraces,
-        })) {
-          fixedTraceIds.add(trace.pcb_trace_id)
+        // Only a completed bus fixes its member and reference lengths. A
+        // fanout escape still needs a bridge to reach the other endpoint.
+        if (
+          localAutorouterStrategy.name === "tscircuit" &&
+          !routingPhasePlan.fanoutRegionPcbGroupId
+        ) {
+          for (const trace of getLengthConstrainedBusTraces({
+            buses: simpleRouteJson.buses,
+            traces: eventOutputPcbTraces,
+          })) {
+            fixedTraceIds.add(trace.pcb_trace_id)
+          }
         }
         previousStageOutputSimpleRouteJson = transformedSimpleRouteJson
           ? outputSimpleRouteJson
