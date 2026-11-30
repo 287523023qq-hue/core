@@ -278,13 +278,12 @@ export function getSourceTraceIdForRoutedTrace({
   trace: RoutedTrace
   subcircuit_id?: string | null
 }) {
-  const sourceConnectionId = trace.source_trace_id ?? trace.connection_name
-  if (sourceConnectionId && db.source_trace.get(sourceConnectionId)) {
-    return sourceConnectionId
+  if (trace.source_trace_id && db.source_trace.get(trace.source_trace_id)) {
+    return trace.source_trace_id
   }
 
-  const routedSourceNet = sourceConnectionId
-    ? db.source_net.get(sourceConnectionId)
+  const routedSourceNet = trace.source_trace_id
+    ? db.source_net.get(trace.source_trace_id)
     : undefined
   const sourceTraces = db.source_trace.list()
   const connMap = buildSourceConnectivityMap(sourceTraces)
@@ -302,10 +301,15 @@ export function getSourceTraceIdForRoutedTrace({
     routedNetSourceTraces.length === 1 ? routedNetSourceTraces[0] : undefined
   const sourcePortIds = getSourcePortIdsFromRoutedTrace(db, trace)
   if (sourcePortIds.length === 0) {
-    return (
+    const sourceId =
       soleRoutedNetSourceTrace?.source_trace_id ??
       routedSourceNet?.source_net_id ??
       getSourceIdsFromConnectedPcbTraces(db, trace)[0]
+    if (sourceId || !trace.connection_name) return sourceId
+
+    return (
+      db.source_trace.get(trace.connection_name)?.source_trace_id ??
+      db.source_net.get(trace.connection_name)?.source_net_id
     )
   }
 
