@@ -34,6 +34,7 @@ import {
 } from "circuit-json"
 import Debug from "debug"
 import type { GraphicsObject } from "graphics-debug"
+import { getLengthConstrainedBusTraces } from "lib/utils/autorouting/get-length-constrained-bus-traces"
 import { withFixedTraces } from "lib/utils/autorouting/with-fixed-traces"
 import { assignSchematicNetLabelSuperscripts } from "lib/utils/schematic/assign-schematic-net-label-superscripts"
 
@@ -2029,6 +2030,14 @@ export class Group<Props extends z.ZodType<any, any, any> = typeof groupProps>
         const outputSimpleRouteJson = {
           ...(transformedSimpleRouteJson ?? simpleRouteJson),
           traces: eventOutputPcbTraces,
+        }
+        // The next phase receives its own bus constraints. Retain the copper
+        // that met this phase's member and reference length constraints.
+        for (const trace of getLengthConstrainedBusTraces({
+          buses: simpleRouteJson.buses,
+          traces: eventOutputPcbTraces,
+        })) {
+          fixedTraceIds.add(trace.pcb_trace_id)
         }
         previousStageOutputSimpleRouteJson = transformedSimpleRouteJson
           ? outputSimpleRouteJson

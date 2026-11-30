@@ -49,8 +49,8 @@ test("hand off an earlier length-matched bus to the remaining autorouter", async
   const fixedConnections = remaining!
     .traces!.filter((trace) => trace.isFixed)
     .map((trace) => trace.connection_name)
-  expect(fixedConnections).toEqual([])
+  expect(fixedConnections.toSorted()).toEqual(busMembers.toSorted())
   expect(circuit.db.pcb_trace.list()).toHaveLength(4)
-  expect(circuit.db.pcb_bus_length_skew_error.list()).toHaveLength(1)
+  expect(circuit.db.pcb_bus_length_skew_error.list()).toEqual([])
   await expect(circuit).toMatchPcbSnapshot(import.meta.path)
 })
