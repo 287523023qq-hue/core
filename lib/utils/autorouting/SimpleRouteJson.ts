@@ -224,6 +224,16 @@ export type SimpleRouteJson = Omit<
       drcTolerances?: RoutingPhaseDrcTolerances
     }
   >
+  /** The route the previous routing request's router planned for this one. */
+  plannedRoute?: PlannedRoute
+}
+
+/** A route a router planned for the request after its own. `requestKey` is
+ * that router's own name for the request the route is for, so only the same
+ * router can tell whether the next request is the one it planned. */
+export interface PlannedRoute {
+  requestKey: string
+  traces: SimplifiedPcbTrace[]
 }
 
 // declare module "autorouting-dataset" {
